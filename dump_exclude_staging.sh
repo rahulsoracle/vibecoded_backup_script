@@ -18,10 +18,10 @@ set -euo pipefail
 #DB_USER="${DB_USER:-root}"
 #DB_PASS="${DB_PASS:-}"          # Leave empty for passwordless or prompt.
 #DB_NAME="${DB_NAME:-my_schema}"
-DB_HOST="10.0.1.179"
-DB_USER="admin"
-DB_PASS="DB@dm!n364"          # Leave empty for passwordless or prompt.
-DB_NAME="salescode_db"
+DB_HOST="XX.XX.XX.XX"
+DB_USER="XXXXX"
+DB_PASS="XXXXXXXXX"          # Leave empty for passwordless or prompt.
+DB_NAME="XXXXXXXXX"
 
 # List of tables to exclude from the first dump. These tables will be
 # copied to staging tables later.
