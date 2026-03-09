@@ -1,5 +1,0 @@
--- MySQLShell dump 2.0.1  Distrib Ver 9.5.0 for Linux on x86_64 - for MySQL 9.5.0 (MySQL Community Server (GPL)), for Linux (x86_64)
---
--- Host: 10.0.1.179
--- ------------------------------------------------------
--- Server version	9.5.0
