@@ -1,0 +1,28 @@
+{
+    "options": {
+        "schema": "salescode_db",
+        "table": "table_with_rowid1_staging",
+        "columns": [
+            "rowid",
+            "col1",
+            "col2"
+        ],
+        "defaultCharacterSet": "utf8mb4",
+        "fieldsTerminatedBy": "\t",
+        "fieldsEnclosedBy": "",
+        "fieldsOptionallyEnclosed": false,
+        "fieldsEscapedBy": "\\",
+        "linesTerminatedBy": "\n"
+    },
+    "triggers": [],
+    "includesData": true,
+    "includesDdl": true,
+    "extension": "tsv.zst",
+    "chunking": true,
+    "compression": "zstd",
+    "primaryIndex": [
+        "rowid"
+    ],
+    "partitions": [],
+    "basenames": {}
+}

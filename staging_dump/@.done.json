@@ -1,0 +1,20 @@
+{
+    "end": "2026-03-09 14:14:30",
+    "dataBytes": 151,
+    "tableDataBytes": {
+        "salescode_db": {
+            "table_with_rowid1_staging": 56,
+            "table_with_rowid2_staging": 95
+        }
+    },
+    "tableRows": {
+        "salescode_db": {
+            "table_with_rowid1_staging": 5,
+            "table_with_rowid2_staging": 5
+        }
+    },
+    "chunkFileBytes": {
+        "salescode_db@table_with_rowid1_staging@@0.tsv.zst": 56,
+        "salescode_db@table_with_rowid2_staging@@0.tsv.zst": 95
+    }
+}

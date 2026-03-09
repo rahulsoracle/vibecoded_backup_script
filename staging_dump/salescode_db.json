@@ -1,0 +1,22 @@
+{
+    "schema": "salescode_db",
+    "includesDdl": true,
+    "includesViewsDdl": true,
+    "includesData": true,
+    "multifileDdl": false,
+    "tables": [
+        "table_with_rowid2_staging",
+        "table_with_rowid1_staging"
+    ],
+    "views": [],
+    "events": [],
+    "functions": [],
+    "functionDependencies": {},
+    "procedures": [],
+    "procedureDependencies": {},
+    "libraries": [],
+    "basenames": {
+        "table_with_rowid2_staging": "salescode_db@table_with_rowid2_staging",
+        "table_with_rowid1_staging": "salescode_db@table_with_rowid1_staging"
+    }
+}

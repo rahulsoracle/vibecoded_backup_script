@@ -14,14 +14,18 @@ set -euo pipefail
 
 # -------------------------- Configuration --------------------------
 # Adjust the variables below to match your environment.
-DB_HOST="${DB_HOST:-localhost}"
-DB_USER="${DB_USER:-root}"
-DB_PASS="${DB_PASS:-}"          # Leave empty for passwordless or prompt.
-DB_NAME="${DB_NAME:-my_schema}"
+#DB_HOST="${DB_HOST:-localhost}"
+#DB_USER="${DB_USER:-root}"
+#DB_PASS="${DB_PASS:-}"          # Leave empty for passwordless or prompt.
+#DB_NAME="${DB_NAME:-my_schema}"
+DB_HOST="10.0.1.179"
+DB_USER="admin"
+DB_PASS="DB@dm!n364"          # Leave empty for passwordless or prompt.
+DB_NAME="salescode_db"
 
 # List of tables to exclude from the first dump. These tables will be
 # copied to staging tables later.
-EXCLUDE_TABLES=("table1" "table2")  # <-- replace with your tables
+EXCLUDE_TABLES=("${DB_NAME}"."table_with_rowid1" "${DB_NAME}"."table_with_rowid2")  # <-- replace with your tables
 
 # Output directories for the dumps
 FULL_DUMP_DIR="full_dump"
@@ -44,13 +48,14 @@ exclude_json=$(array_to_json "${EXCLUDE_TABLES[@]}")
 
 echo "=== Dumping schema '${DB_NAME}' excluding tables: ${EXCLUDE_TABLES[*]} ==="
 
-mysqlsh --uri "${DB_USER}:${DB_PASS}@${DB_HOST}" \
-  --sql -e "util.dumpSchemas('${DB_NAME}', {excludeTables: ${exclude_json}, outputFolder: '${FULL_DUMP_DIR}'});"
+mysqlsh --user="${DB_USER}" --host="${DB_HOST}" --password="${DB_PASS}" \
+  --js -e "util.dumpSchemas(['${DB_NAME}'], '${FULL_DUMP_DIR}', {excludeTables: ${exclude_json}});"
 
 echo "=== Creating staging copies and promoting 'rowid' to PK ==="
 
 STAGING_TABLES=()
 for tbl in "${EXCLUDE_TABLES[@]}"; do
+  tbl=${tbl#*.}
   staging_tbl="${tbl}_staging"
   STAGING_TABLES+=("${staging_tbl}")
   echo "Processing table '${tbl}' -> staging table '${staging_tbl}'"
@@ -61,11 +66,28 @@ ALTER TABLE \`${staging_tbl}\` ADD PRIMARY KEY (rowid);
 SQL
 done
 
-staging_json=$(array_to_json "${STAGING_TABLES[@]}")
+# Helper to create qualified table names.
+array_to_js_array_qualified() {
+  local arr=("$@")
+  local json="["
+  local first=1
+  for item in "${arr[@]}"; do
+    if [ $first -eq 0 ]; then
+      json+=","
+    fi
+    first=0
+    # schema.table (no backticks needed unless weird chars)
+    json+="\"${DB_NAME}.${item}\""
+  done
+  json+="]"
+  echo "$json"
+}
+
+staging_json=$(array_to_js_array_qualified "${STAGING_TABLES[@]}")
 
 echo "=== Dumping only staging tables into '${STAGING_DUMP_DIR}' ==="
-mysqlsh --uri "${DB_USER}:${DB_PASS}@${DB_HOST}" \
-  --sql -e "util.dumpSchemas('${DB_NAME}', {includeTables: ${staging_json}, outputFolder: '${STAGING_DUMP_DIR}'});"
+mysqlsh --user="${DB_USER}" --host="${DB_HOST}" --password="${DB_PASS}" \
+  --js -e "util.dumpSchemas(['${DB_NAME}'], '${STAGING_DUMP_DIR}', {includeTables: ${staging_json}});"
 
 echo "All dumps completed. Files are in '${FULL_DUMP_DIR}' and '${STAGING_DUMP_DIR}'."
 
