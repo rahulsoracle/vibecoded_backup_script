@@ -11,10 +11,10 @@
 # Adjust the MySQL connection parameters (USER, PASSWORD, HOST) as needed.
 
 # MySQL connection configuration (modify as appropriate)
-USER="admin"
-PASSWORD="DB@dm!n364"
-HOST="10.0.1.179"
-DB_NAME="salescode_db"
+USER="XXXXX"
+PASSWORD="XXXXXXXXX"
+HOST="XX.XX.XX.XX"
+DB_NAME="XXXXXXXXXX"
 
 # Function to execute a MySQL command
 exec_mysql() {
