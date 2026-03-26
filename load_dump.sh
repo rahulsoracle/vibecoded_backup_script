@@ -37,7 +37,7 @@ PROGRESS_FILE="${4:-${PROGRESS_FILE:-load_progress.txt}}"
 mysqlsh --uri "$MYSQL_URI" -e "create database if not exists \`${TARGET_SCHEMA}\`;"
 
 # Load the dump into the target schema.
-mysqlsh --uri "$MYSQL_URI" -e \
+mysqlsh --js --uri "$MYSQL_URI" -e \
 "util.loadDump('${DUMP_PATH}', {\
     threads: 8,\
     progressFile: '${PROGRESS_FILE}',\
