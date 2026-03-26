@@ -40,12 +40,12 @@ mysqlsh --uri "$MYSQL_URI" -e "create database if not exists \\`${TARGET_SCHEMA}
 mysqlsh --uri "$MYSQL_URI" -e \
 "util.loadDump('${DUMP_PATH}', {\
     threads: 8,\
-    progressFile: \"${PROGRESS_FILE}\",\
+    progressFile: '${PROGRESS_FILE}',\
     ignoreVersion: true,\
-    updateGtidSet: \"append\",\
+    updateGtidSet: 'append',\
     resetProgress: true,\
     dryRun: true,\
-    schema: \"${TARGET_SCHEMA}\"\
+    schema: '${TARGET_SCHEMA}'\
 });"
 
 echo "Database '${TARGET_SCHEMA}' ensured and util.loadDump executed (dryRun)."
