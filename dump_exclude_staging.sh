@@ -25,11 +25,34 @@ DB_NAME="XXXXXXXXX"
 
 # List of tables to exclude from the first dump. These tables will be
 # copied to staging tables later.
-EXCLUDE_TABLES=("${DB_NAME}"."table_with_rowid1" "${DB_NAME}"."table_with_rowid2")  # <-- replace with your tables
+EXCLUDE_TABLES=("${DB_NAME}.table_with_rowid1" "${DB_NAME}.table_with_rowid2")  # <-- replace with your tables
 
 # Output directories for the dumps
 FULL_DUMP_DIR="full_dump"
 STAGING_DUMP_DIR="staging_dump"
+
+# ------------------------------------------------------------
+# Additional dump configuration (as per new requirements)
+# ------------------------------------------------------------
+# Dump only DDL (no data) for the target schema version 8.4.0
+DDL_ONLY=true
+TARGET_VERSION="8.4.0"
+
+# Compatibility options required for OCIMDS dump
+COMPATIBILITY_OPTIONS=(
+  "force_innodb"
+  "strip_restricted_grants"
+  "strip_definers"
+  "skip_invalid_accounts"
+  "strip_tablespaces"
+  "ignore_wildcard_grants"
+  "force_non_standard_fks"
+)
+
+# Performance and consistency settings
+THREADS=6
+CONSISTENCY=true
+BYTES_PER_CHUNK="128M"
 
 # -----------------------------------------------------------------
 
@@ -46,10 +69,30 @@ array_to_json() {
 
 exclude_json=$(array_to_json "${EXCLUDE_TABLES[@]}")
 
-echo "=== Dumping schema '${DB_NAME}' excluding tables: ${EXCLUDE_TABLES[*]} ==="
+echo "=== Dumping schema '${DB_NAME}' excluding tables: ${EXCLUDE_TABLES[*]} with ddlOnly=${DDL_ONLY}, targetVersion=${TARGET_VERSION} ==="
 
-mysqlsh --user="${DB_USER}" --host="${DB_HOST}" --password="${DB_PASS}" \
-  --js -e "util.dumpSchemas(['${DB_NAME}'], '${FULL_DUMP_DIR}', {excludeTables: ${exclude_json}});"
+# Helper to build a JSON‑compatible array string for MySQL Shell
+array_to_json() {
+  local arr=("$@")
+  local json="["
+  for item in "${arr[@]}"; do
+    json+="'${item}',"
+  done
+  json="${json%,}]"
+  echo "$json"
+}
+
+exclude_json=$(array_to_json "${EXCLUDE_TABLES[@]}")
+compat_json=$(array_to_json "${COMPATIBILITY_OPTIONS[@]}")
+
+mysqlsh --user="${DB_USER}" --host="${DB_HOST}" ${DB_PASS:+--password="${DB_PASS}"} \
+  --js -e "util.dumpSchemas(['${DB_NAME}'], '${FULL_DUMP_DIR}', {
+    dumpOptions: {ddlOnly: ${DDL_ONLY}, targetVersion: '${TARGET_VERSION}'},
+    compatibility: ${compat_json},
+    threads: ${THREADS},
+    consistency: ${CONSISTENCY},
+    bytesPerChunk: '${BYTES_PER_CHUNK}'
+  });"
 
 echo "=== Creating staging copies and promoting 'rowid' to PK ==="
 
