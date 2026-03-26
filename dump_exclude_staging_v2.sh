@@ -6,6 +6,8 @@
 # ------------------------------------------------------------
 
 set -euo pipefail
+# Disable bash history expansion to safely handle passwords containing '!' characters
+set +H
 
 # -------------------------- Configuration --------------------------
 # Connection parameters can be supplied via environment variables, the
