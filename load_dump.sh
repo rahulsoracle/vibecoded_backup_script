@@ -34,7 +34,7 @@ PROGRESS_FILE="${4:-${PROGRESS_FILE:-load_progress.txt}}"
 
 # Ensure the target schema exists. This is safe to run repeatedly because
 # CREATE DATABASE IF NOT EXISTS is idempotent.
-mysqlsh --uri "$MYSQL_URI" -e "create database if not exists \\`${TARGET_SCHEMA}\\`;"
+mysqlsh --uri "$MYSQL_URI" -e "create database if not exists \`${TARGET_SCHEMA}\`;"
 
 # Load the dump into the target schema.
 mysqlsh --uri "$MYSQL_URI" -e \
