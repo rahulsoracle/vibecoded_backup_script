@@ -45,7 +45,8 @@ mysqlsh --js --uri "$MYSQL_URI" -e \
     ignoreVersion: true,\
     updateGtidSet: 'append',\
     resetProgress: true,\
-    loadDataOnly: true,\
+    loadData: true,\
+    loadDdl: true,\
     createInvisiblePKs: true,\
     schema: '${TARGET_SCHEMA}'\
 });"
