@@ -69,8 +69,8 @@ DDL_ONLY=true
 TARGET_VERSION="8.4.0"
 DRY_RUN=true
 THREADS=6
-CONSISTENCY=true
 BYTES_PER_CHUNK="128M"
+CONSISTENT=true
 
 # Helper to build a JSON‑compatible array string for MySQL Shell
 array_to_json() {
@@ -96,7 +96,7 @@ mysqlsh --user="${DB_USER}" --host="${DB_HOST}" \
     dryRun: ${DRY_RUN},
     compatibility: ${compat_json},
     threads: ${THREADS},
-    consistency: ${CONSISTENCY},
+    consistent: ${CONSISTENT},
     bytesPerChunk: '${BYTES_PER_CHUNK}'
   });"
 
