@@ -36,7 +36,6 @@ while [[ $# -gt 0 ]]; do
   case $1 in
     --host)      DB_HOST="$2"; shift 2;;
     --user)      DB_USER="$2"; shift 2;;
-    --password)  DB_PASS="$2"; shift 2;;
     --db)        DB_NAME="$2"; shift 2;;
     --help)      show_help; exit 0;;
     *)           echo "Unknown option: $1"; show_help; exit 1;;
@@ -48,6 +47,15 @@ if [[ -z "$DB_HOST" || -z "$DB_USER" || -z "$DB_NAME" ]]; then
   echo "Error: DB_HOST, DB_USER, and DB_NAME must be set." >&2
   show_help
   exit 1
+fi
+
+# Prompt for password if not provided via environment variable
+if [[ -z "$DB_PASS" ]]; then
+  echo -n "Enter MySQL password for user \"$DB_USER\": "
+  # -s disables echo, -r prevents backslash escapes
+  read -s -r DB_PASS_INPUT
+  echo
+  DB_PASS="$DB_PASS_INPUT"
 fi
 
 # Directory for the dump output
