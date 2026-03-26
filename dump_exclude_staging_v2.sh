@@ -8,11 +8,45 @@
 set -euo pipefail
 
 # -------------------------- Configuration --------------------------
-# Adjust the variables below to match your environment.
+# Connection parameters can be supplied via environment variables, the
+# defaults below, or command‑line arguments.
 DB_HOST="${DB_HOST:-localhost}"
 DB_USER="${DB_USER:-root}"
 DB_PASS="${DB_PASS:-}"          # Leave empty for passwordless or prompt.
 DB_NAME="${DB_NAME:-my_schema}"
+
+# Usage information
+show_help() {
+  cat <<EOF
+Usage: ${0##*/} [options]
+
+Options:
+  --host HOST         MySQL host (default: ${DB_HOST})
+  --user USER         MySQL user (default: ${DB_USER})
+  --password PASS     MySQL password (default: environment variable DB_PASS)
+  --db DATABASE       Database name (default: ${DB_NAME})
+  --help              Show this help message
+EOF
+}
+
+# Parse optional arguments: --host, --user, --password, --db, --help
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    --host)      DB_HOST="$2"; shift 2;;
+    --user)      DB_USER="$2"; shift 2;;
+    --password)  DB_PASS="$2"; shift 2;;
+    --db)        DB_NAME="$2"; shift 2;;
+    --help)      show_help; exit 0;;
+    *)           echo "Unknown option: $1"; show_help; exit 1;;
+  esac
+done
+
+# Validate required parameters
+if [[ -z "$DB_HOST" || -z "$DB_USER" || -z "$DB_NAME" ]]; then
+  echo "Error: DB_HOST, DB_USER, and DB_NAME must be set." >&2
+  show_help
+  exit 1
+fi
 
 # Directory for the dump output
 OUTPUT_DIR="dump_output"
