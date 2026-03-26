@@ -33,6 +33,7 @@ EOF
 # Parse optional arguments: --host, --user, --password, --db, --help
 while [[ $# -gt 0 ]]; do
   case $1 in
+    --host)      DB_HOST="$2"; shift 2;;
     --user)      DB_USER="$2"; shift 2;;
     --db)        DB_NAME="$2"; shift 2;;
     --help)      show_help; exit 0;;
