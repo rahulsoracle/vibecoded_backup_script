@@ -60,7 +60,7 @@ COMPATIBILITY_OPTIONS=(
 # For data‑only dump, set ddlOnly to false.
 DATA_ONLY=true
 TARGET_VERSION="8.4.0"
-DRY_RUN=true
+DRY_RUN=false
 THREADS=6
 BYTES_PER_CHUNK="128M"
 CONSISTENT=true
