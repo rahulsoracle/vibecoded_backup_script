@@ -14,7 +14,7 @@ set +H
 # defaults below, or command‑line arguments.
 DB_HOST="${DB_HOST:-localhost}"
 DB_USER="${DB_USER:-root}"
-DB_PASS="${DB_PASS:-}"          # Leave empty for passwordless or prompt.
+DB_PASS="${DB_PASS:-}"          # Retained for compatibility but not used; mysqlsh will prompt.
 DB_NAME="${DB_NAME:-my_schema}"
 
 # Usage information
@@ -25,7 +25,6 @@ Usage: ${0##*/} [options]
 Options:
   --host HOST         MySQL host (default: ${DB_HOST})
   --user USER         MySQL user (default: ${DB_USER})
-  --password PASS     MySQL password (default: environment variable DB_PASS)
   --db DATABASE       Database name (default: ${DB_NAME})
   --help              Show this help message
 EOF
@@ -34,7 +33,6 @@ EOF
 # Parse optional arguments: --host, --user, --password, --db, --help
 while [[ $# -gt 0 ]]; do
   case $1 in
-    --host)      DB_HOST="$2"; shift 2;;
     --user)      DB_USER="$2"; shift 2;;
     --db)        DB_NAME="$2"; shift 2;;
     --help)      show_help; exit 0;;
@@ -50,13 +48,6 @@ if [[ -z "$DB_HOST" || -z "$DB_USER" || -z "$DB_NAME" ]]; then
 fi
 
 # Prompt for password if not provided via environment variable
-if [[ -z "$DB_PASS" ]]; then
-  echo -n "Enter MySQL password for user \"$DB_USER\": "
-  # -s disables echo, -r prevents backslash escapes
-  read -s -r DB_PASS_INPUT
-  echo
-  DB_PASS="$DB_PASS_INPUT"
-fi
 
 # Directory for the dump output
 OUTPUT_DIR="dump_output"
@@ -96,7 +87,8 @@ array_to_json() {
 
 echo "=== Dumping schema '${DB_NAME}' with ddlOnly=${DDL_ONLY}, targetVersion=${TARGET_VERSION} ==="
 
-mysqlsh --user="${DB_USER}" --host="${DB_HOST}" ${DB_PASS:+--password="${DB_PASS}"} \
+# Invoke mysqlsh; it will prompt for the password interactively
+mysqlsh --user="${DB_USER}" --host="${DB_HOST}" \
   --js -e "util.dumpSchemas(['${DB_NAME}'], '${OUTPUT_DIR}', {
     ddlOnly: ${DDL_ONLY},
     targetVersion: '${TARGET_VERSION}',
