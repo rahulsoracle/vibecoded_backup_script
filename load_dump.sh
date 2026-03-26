@@ -32,6 +32,11 @@ DUMP_PATH="${2:-${DUMP_PATH:-/path/to/dump}}"
 TARGET_SCHEMA="${3:-${TARGET_SCHEMA:-target_schema}}"
 PROGRESS_FILE="${4:-${PROGRESS_FILE:-load_progress.txt}}"
 
+# Ensure the target schema exists. This is safe to run repeatedly because
+# CREATE DATABASE IF NOT EXISTS is idempotent.
+mysqlsh --uri "$MYSQL_URI" -e "create database if not exists \\`${TARGET_SCHEMA}\\`;"
+
+# Load the dump into the target schema.
 mysqlsh --uri "$MYSQL_URI" -e \
 "util.loadDump('${DUMP_PATH}', {\
     threads: 8,\
@@ -43,4 +48,4 @@ mysqlsh --uri "$MYSQL_URI" -e \
     schema: \"${TARGET_SCHEMA}\"\
 });"
 
-echo "util.loadDump executed (dryRun) for target schema '${TARGET_SCHEMA}'."
+echo "Database '${TARGET_SCHEMA}' ensured and util.loadDump executed (dryRun)."
