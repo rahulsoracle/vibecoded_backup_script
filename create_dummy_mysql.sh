@@ -12,21 +12,21 @@
 
 # MySQL connection configuration (modify as appropriate)
 USER="XXXXX"
-PASSWORD="XXXXXXXXX"
 HOST="XX.XX.XX.XX"
 DB_NAME="XXXXXXXXXX"
 
-# Function to execute a MySQL command
 exec_mysql() {
     local query="$1"
-    mysql -u "$USER" -p"$PASSWORD" -h "$HOST" -e "$query"
+    # Use -p without a password to let the MySQL client prompt for it securely
+    mysql -u "$USER" -p -h "$HOST" -e "$query"
 }
 
 # Create database
 exec_mysql "CREATE DATABASE IF NOT EXISTS \`$DB_NAME\`;"
 
 # Use the newly created database for subsequent commands
-MYSQL_OPTS="-u $USER -p$PASSWORD -h $HOST $DB_NAME"
+# Use -p without specifying the password so mysql will prompt for it
+MYSQL_OPTS="-u $USER -p -h $HOST $DB_NAME"
 
 # Table definitions
 TABLES_SQL="
